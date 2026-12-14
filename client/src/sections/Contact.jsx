@@ -7,13 +7,13 @@ import {
   Send,
   User,
   MessageSquare,
-  Code2,
-  Globe,
   CheckCircle,
   AlertCircle
 } from "lucide-react";
 
-import api from "../services/api";
+import { FaGithub, FaLinkedinIn } from "react-icons/fa";
+
+import { sendContactMessage } from "../services/api";
 
 const Contact = () => {
   const [formData, setFormData] = useState({
@@ -29,6 +29,7 @@ const Contact = () => {
     message: ""
   });
 
+  // Handle input changes
   const handleChange = (event) => {
     const { name, value } = event.target;
 
@@ -42,6 +43,7 @@ const Contact = () => {
     }
   };
 
+  // Submit contact form
   const handleSubmit = async (event) => {
     event.preventDefault();
     setStatus({ type: "", message: "" });
@@ -51,6 +53,7 @@ const Contact = () => {
     const subject = formData.subject.trim();
     const message = formData.message.trim();
 
+    // Required field validation
     if (!name || !email || !message) {
       setStatus({
         type: "error",
@@ -59,6 +62,7 @@ const Contact = () => {
       return;
     }
 
+    // Email validation
     if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) {
       setStatus({
         type: "error",
@@ -67,8 +71,13 @@ const Contact = () => {
       return;
     }
 
-    if (name.length > 100 || email.length > 254 ||
-        subject.length > 150 || message.length > 3000) {
+    // Maximum length validation
+    if (
+      name.length > 100 ||
+      email.length > 254 ||
+      subject.length > 150 ||
+      message.length > 3000
+    ) {
       setStatus({
         type: "error",
         message: "One or more fields exceed the allowed length."
@@ -79,7 +88,7 @@ const Contact = () => {
     try {
       setLoading(true);
 
-      const response = await api.post("/contacts", {
+      const response = await sendContactMessage({
         name,
         email,
         subject,
@@ -89,28 +98,29 @@ const Contact = () => {
       setStatus({
         type: "success",
         message:
-          response.data?.message ||
+          response?.message ||
+          response?.data?.message ||
           "Your message has been sent successfully!"
       });
 
+      // Reset form after successful submission
       setFormData({
         name: "",
         email: "",
         subject: "",
         message: ""
       });
+
     } catch (error) {
       console.error("Contact Form Error:", error);
-
-      const responseMessage = error.response?.data?.message;
 
       setStatus({
         type: "error",
         message:
-          error.response?.status === 429
-            ? "Too many messages. Please try again after 15 minutes."
-            : responseMessage || "Unable to send your message. Please try again."
+          error.message ||
+          "Unable to send your message. Please try again."
       });
+
     } finally {
       setLoading(false);
     }
@@ -148,7 +158,7 @@ const Contact = () => {
 
         <div className="grid gap-8 lg:grid-cols-5">
 
-          {/* Contact information */}
+          {/* Contact Information */}
           <motion.div
             initial={{ opacity: 0, x: -25 }}
             whileInView={{ opacity: 1, x: 0 }}
@@ -168,6 +178,7 @@ const Contact = () => {
                 collaborations and interesting projects.
               </p>
 
+              {/* Email */}
               <div className="mt-10 flex items-start gap-4">
                 <div className="flex h-12 w-12 shrink-0 items-center justify-center rounded-xl bg-white/10">
                   <Mail size={22} />
@@ -175,6 +186,7 @@ const Contact = () => {
 
                 <div className="min-w-0">
                   <p className="text-sm text-blue-200">Email</p>
+
                   <a
                     href="mailto:ragni2005kumari2021@gmail.com"
                     className="mt-1 break-all font-medium transition-colors hover:text-blue-200"
@@ -184,37 +196,44 @@ const Contact = () => {
                 </div>
               </div>
 
+              {/* Social Links */}
               <div className="mt-10">
                 <p className="mb-4 text-sm font-semibold text-blue-200">
                   Find me online
                 </p>
 
                 <div className="flex gap-3">
+
+                  {/* GitHub */}
                   <a
                     href="https://github.com/Ragni-Kumari"
                     target="_blank"
                     rel="noopener noreferrer"
                     aria-label="GitHub profile"
-                    className="flex h-12 w-12 items-center justify-center rounded-xl border border-white/20 bg-white/10 transition-all hover:-translate-y-1 hover:bg-white hover:text-blue-900"
+                    title="GitHub"
+                    className="flex h-12 w-12 items-center justify-center rounded-xl border border-white/20 bg-white/10 transition-all duration-300 hover:-translate-y-1 hover:bg-white hover:text-blue-900"
                   >
-                    <Code2 size={21} />
+                    <FaGithub size={23} />
                   </a>
 
+                  {/* LinkedIn */}
                   <a
                     href="https://www.linkedin.com/in/ragni-kumari-r28/"
                     target="_blank"
                     rel="noopener noreferrer"
                     aria-label="LinkedIn profile"
-                    className="flex h-12 w-12 items-center justify-center rounded-xl border border-white/20 bg-white/10 transition-all hover:-translate-y-1 hover:bg-white hover:text-blue-900"
+                    title="LinkedIn"
+                    className="flex h-12 w-12 items-center justify-center rounded-xl border border-white/20 bg-white/10 transition-all duration-300 hover:-translate-y-1 hover:bg-white hover:text-blue-900"
                   >
-                    <Globe size={21} />
+                    <FaLinkedinIn size={22} />
                   </a>
+
                 </div>
               </div>
             </div>
           </motion.div>
 
-          {/* Contact form */}
+          {/* Contact Form */}
           <motion.div
             initial={{ opacity: 0, x: 25 }}
             whileInView={{ opacity: 1, x: 0 }}
@@ -225,13 +244,21 @@ const Contact = () => {
             <form onSubmit={handleSubmit} className="space-y-5">
 
               <div className="grid gap-5 sm:grid-cols-2">
+
+                {/* Name */}
                 <div>
-                  <label htmlFor="contact-name" className="mb-2 block text-sm font-semibold text-slate-700">
+                  <label
+                    htmlFor="contact-name"
+                    className="mb-2 block text-sm font-semibold text-slate-700"
+                  >
                     Your Name *
                   </label>
 
                   <div className="relative">
-                    <User className="absolute left-4 top-1/2 -translate-y-1/2 text-slate-400" size={18} />
+                    <User
+                      className="absolute left-4 top-1/2 -translate-y-1/2 text-slate-400"
+                      size={18}
+                    />
 
                     <input
                       id="contact-name"
@@ -247,13 +274,20 @@ const Contact = () => {
                   </div>
                 </div>
 
+                {/* Email */}
                 <div>
-                  <label htmlFor="contact-email" className="mb-2 block text-sm font-semibold text-slate-700">
+                  <label
+                    htmlFor="contact-email"
+                    className="mb-2 block text-sm font-semibold text-slate-700"
+                  >
                     Your Email *
                   </label>
 
                   <div className="relative">
-                    <Mail className="absolute left-4 top-1/2 -translate-y-1/2 text-slate-400" size={18} />
+                    <Mail
+                      className="absolute left-4 top-1/2 -translate-y-1/2 text-slate-400"
+                      size={18}
+                    />
 
                     <input
                       id="contact-email"
@@ -268,10 +302,15 @@ const Contact = () => {
                     />
                   </div>
                 </div>
+
               </div>
 
+              {/* Subject */}
               <div>
-                <label htmlFor="contact-subject" className="mb-2 block text-sm font-semibold text-slate-700">
+                <label
+                  htmlFor="contact-subject"
+                  className="mb-2 block text-sm font-semibold text-slate-700"
+                >
                   Subject
                 </label>
 
@@ -287,13 +326,20 @@ const Contact = () => {
                 />
               </div>
 
+              {/* Message */}
               <div>
-                <label htmlFor="contact-message" className="mb-2 block text-sm font-semibold text-slate-700">
+                <label
+                  htmlFor="contact-message"
+                  className="mb-2 block text-sm font-semibold text-slate-700"
+                >
                   Your Message *
                 </label>
 
                 <div className="relative">
-                  <MessageSquare className="absolute left-4 top-4 text-slate-400" size={18} />
+                  <MessageSquare
+                    className="absolute left-4 top-4 text-slate-400"
+                    size={18}
+                  />
 
                   <textarea
                     id="contact-message"
@@ -313,7 +359,7 @@ const Contact = () => {
                 </p>
               </div>
 
-              {/* Status message */}
+              {/* Status Message */}
               {status.message && (
                 <div
                   role="status"
@@ -334,6 +380,7 @@ const Contact = () => {
                 </div>
               )}
 
+              {/* Submit Button */}
               <button
                 type="submit"
                 disabled={loading}
@@ -345,6 +392,7 @@ const Contact = () => {
 
             </form>
           </motion.div>
+
         </div>
       </div>
     </section>
